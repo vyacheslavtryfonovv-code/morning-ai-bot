@@ -1,0 +1,29 @@
+name: Morning AI Digest
+
+on:
+  schedule:
+    # Запуск каждый день в 06:00 UTC (это 08:00 по Вильнюсу / 09:00 по Москве)
+    - cron: '0 6 * * *'
+  workflow_dispatch: # Позволяет запускать вручную кнопкой для проверки
+
+jobs:
+  send-digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Скачиваем код
+        uses: actions/checkout@v4
+
+      - name: Устанавливаем Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Ставим библиотеки
+        run: pip install feedparser google-genai requests
+
+      - name: Запускаем бота
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python digest.py
